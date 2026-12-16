@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATA WOLVES CYBER | QR Security Lab</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #0b1220;
+  color: #eaf1ff;
+  padding: 24px;
+}
+.container {
+  max-width: 760px;
+  margin: 35px auto;
+  background: #142238;
+  padding: 30px;
+  border: 1px solid #29415e;
+  border-radius: 16px;
+}
+header { text-align: center; }
+.logo {
+  color: #45d6c5;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+h1 { color: white; }
+.subtitle { color: #a9bdd5; line-height: 1.6; }
+.panel {
+  background: #0d192b;
+  border: 1px solid #29415e;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 22px;
+}
+label { display: block; margin-bottom: 10px; }
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #49617e;
+  background: #172a42;
+  color: white;
+  font-size: 16px;
+}
+button {
+  margin-top: 14px;
+  padding: 13px 20px;
+  background: #45d6c5;
+  color: #071521;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover { background: #78eadc; }
+#result {
+  display: none;
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: 10px;
+  background: #17334a;
+  line-height: 1.7;
+}
+.warning { color: #ffd27a; }
+footer {
+  text-align: center;
+  color: #91a6bf;
+  margin-top: 25px;
+  font-size: 13px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="logo">ATA WOLVES CYBER</div>
+  <h1>QR Security Assessment</h1>
+  <p class="subtitle">
+    An independent cybersecurity learning project
+    exploring QR-code risks and safe browsing.
+  </p>
+</header>
+
+<section class="panel">
+  <h2>URL Risk Checker</h2>
+  <p class="subtitle">
+    Enter a web address to inspect basic warning signs.
+    The address is checked locally in your browser.
+  </p>
+  <label for="urlInput">Website address</label>
+  <input id="urlInput" type="text"
+    placeholder="https://example.com">
+  <button onclick="checkURL()">Assess URL</button>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+  <h2>QR Safety Checklist</h2>
+  <p>Before opening a QR-code link:</p>
+  <ul>
+    <li>Check the complete website address.</li>
+    <li>Look carefully for misspelled domain names.</li>
+    <li>Be cautious of shortened or unexpected links.</li>
+    <li>Never enter passwords after scanning an unknown QR code.</li>
+    <li>Use the organisation's official website when in doubt.</li>
+  </ul>
+</section>
+
+<footer>
+  ATA-WOLVES-CYBER-2026 |
+  Educational demonstration — no credentials collected.
+</footer>
+</div>
+
+<script>
+function checkURL() {
+  const input = document.getElementById("urlInput").value.trim();
+  const result = document.getElementById("result");
+  result.style.display = "block";
+
+  if (!input) {
+    result.textContent = "Please enter a website address.";
+    return;
+  }
+
+  let url;
+  try {
+    url = new URL(input);
+  } catch {
+    result.textContent =
+      "Invalid URL format. Check the address and try again.";
+    return;
+  }
+
+  const warnings = [];
+
+  if (url.protocol !== "https:") {
+    warnings.push("The address does not use HTTPS.");
+  }
+  if (url.username || url.password) {
+    warnings.push("The address contains embedded login information.");
+  }
+  if (url.hostname.includes("xn--")) {
+    warnings.push("The domain uses internationalised encoding.");
+  }
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname)) {
+    warnings.push("The website uses a direct IP address.");
+  }
+  if (url.hostname.split(".").length > 4) {
+    warnings.push("The hostname has several subdomains.");
+  }
+
+  result.innerHTML = "";
+  const heading = document.createElement("strong");
+  heading.textContent = warnings.length
+    ? "Warning signs detected:"
+    : "No basic warning signs detected.";
+  result.appendChild(heading);
+
+  const list = document.createElement("ul");
+  warnings.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    list.appendChild(li);
+  });
+  result.appendChild(list);
+
+  const note = document.createElement("p");
+  note.className = "warning";
+  note.textContent =
+    "This is a basic local check, not a guarantee that a website is safe or malicious.";
+  result.appendChild(note);
+}
+</script>
+<section class="panel">
+  <h2>QR Code Analysis</h2>
+  <p>Upload a QR image to inspect its embedded URL.</p>
+  <input type="file" id="qrFile" accept="image/png,image/jpeg">
+  <button type="button" onclick="analyseQR()">Analyse QR</button>
+  <div id="qrResult" aria-live="polite"></div>
+</section>
+<script>
+async function analyseQR() {
+  const file = document.getElementById("qrFile").files[0];
+  const result = document.getElementById("qrResult");
+
+  result.textContent = "";
+
+  if (!file) {
+    result.textContent = "Please select a QR image first.";
+    return;
+  }
+
+  if (!("BarcodeDetector" in window)) {
+    result.textContent =
+      "QR scanning is not supported by this browser.";
+    return;
+  }
+
+  try {
+    const detector = new BarcodeDetector({ formats: ["qr_code"] });
+    const image = await createImageBitmap(file);
+    const codes = await detector.detect(image);
+    image.close();
+
+    if (!codes.length) {
+      result.textContent = "No QR code was detected.";
+      return;
+    }
+
+    const value = codes[0].rawValue;
+    const output = document.createElement("p");
+    output.textContent = "QR content: " + value;
+    result.appendChild(output);
+
+    const note = document.createElement("p");
+    note.textContent =
+      "Do not open this link until you have checked its destination.";
+    result.appendChild(note);
+  } catch (error) {
+    result.textContent = "Unable to analyse this image.";
+  }
+}
+</script>
+</body>
+</html>
