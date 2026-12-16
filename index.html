@@ -228,4 +228,58 @@ async function analyseQR() {
 }
 </script>
 </body>
+  <section class="panel">
+  <h2>ATA WOLVES CYBER — QR Generator</h2>
+  <p>Enter a website address to create its QR code.</p>
+  <label for="qrUrl">Website address</label>
+  <input id="qrUrl" type="url" placeholder="https://example.com">
+  <button type="button" onclick="makeQR()">Generate QR Code</button>
+  <div id="qrOutput"></div>
+</section>
+
+<section class="panel">
+  <h2>Location Sharing Demonstration</h2>
+  <p>Location is requested only with your permission.</p>
+  <button type="button" onclick="startLocation()">Share My Location</button>
+  <p id="locationResult" aria-live="polite">Location has not been requested.</p>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+function makeQR() {
+  const url = document.getElementById("qrUrl").value.trim();
+  const output = document.getElementById("qrOutput");
+  output.innerHTML = "";
+
+  try {
+    const parsed = new URL(url);
+    if (!["http:", "https:"].includes(parsed.protocol)) throw new Error();
+    new QRCode(output, { text: parsed.href, width: 220, height: 220 });
+  } catch {
+    output.textContent = "Please enter a valid HTTP or HTTPS address.";
+  }
+}
+
+function startLocation() {
+  const result = document.getElementById("locationResult");
+
+  if (!navigator.geolocation) {
+    result.textContent = "Location is not supported by this browser.";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    position => {
+      result.textContent =
+        "Latitude: " + position.coords.latitude +
+        " | Longitude: " + position.coords.longitude;
+    },
+    () => {
+      result.textContent = "Location permission was not granted.";
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+}
+</script>
+  </body>
 </html>
